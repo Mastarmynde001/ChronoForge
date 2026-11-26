@@ -1,0 +1,14 @@
+# Build & compiled artifacts
+build/
+*.wasm
+*.o
+*.a
+*.so
+web/wasm/*.wasm
+
+# OS & Editor noise
+.DS_Store
+*.swp
+*~
+.env
+.env.local

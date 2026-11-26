@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.openai.com https://api.anthropic.com;">
+    <title>ChronoForge 9000 // Real-Time Vector Dynamics & Estimation Instrument</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2307110a'/><circle cx='16' cy='16' r='9' fill='none' stroke='%2339ff14' stroke-width='3'/></svg>">
+    <link rel="stylesheet" href="css/crt.css">
+</head>
+<body>
+
+<div class="instrument-rack">
+    <!-- Top Instrument Header -->
+    <header class="instrument-header">
+        <div class="brand-title">
+            <h1>CHRONOFORGE 9000</h1>
+            <span>// VECTOR CART-POLE OSCILLOSCOPE SYSTEM</span>
+        </div>
+        <div class="header-status-badge" id="engineBadge">
+            INITIALIZING CORE...
+        </div>
+    </header>
+
+    <!-- Main Instrument Layout: CRT Screen Left, Controls Right -->
+    <main class="instrument-main">
+        <!-- Dual-Pane CRT Monitor Section -->
+        <section class="crt-bezel">
+            <!-- Optional CRT Diagnostic Banner -->
+            <div class="crt-banner" id="engineBanner" style="display: none;">
+                <span>[DIAGNOSTIC] Deterministic JS physics running. Compile native C++20 WASM core:</span>
+                <code>./build_wasm.sh</code>
+            </div>
+
+            <!-- Top Viewport: Cart-Pole Vector Schematic -->
+            <div class="crt-screen">
+                <div class="viewport-header">
+                    <span class="viewport-title">TRACE-A // CART-POLE VECTOR KINEMATICS (1000 Hz RK4)</span>
+                    <div class="viewport-telemetry">
+                        <span>T: <span class="telemetry-val" id="hudTime">0.00s</span></span>
+                        <span>X: <span class="telemetry-val" id="hudX">+0.000m</span></span>
+                        <span>θ: <span class="telemetry-val" id="hudTheta">+4.58°</span></span>
+                        <span>U: <span class="telemetry-val" id="hudForce">+0.0N</span></span>
+                        <span>SYS: <span class="telemetry-val" id="hudStatus">ACTIVE</span></span>
+                    </div>
+                </div>
+                <canvas id="cartCanvas" class="vector-canvas" height="260"></canvas>
+            </div>
+
+            <!-- Bottom Viewport: Dual-Trace Storage Oscilloscope -->
+            <div class="crt-screen">
+                <div class="viewport-header">
+                    <span class="viewport-title">TRACE-B // DUAL-CHANNEL VECTOR STORAGE OSCILLOSCOPE</span>
+                    <div class="viewport-telemetry">
+                        <span style="color: var(--crt-green);">● CH1: θ_hat</span>
+                        <span style="color: #2e8b46;">· CH1: θ_raw</span>
+                        <span style="color: var(--crt-amber);">● CH2: Force(u)</span>
+                    </div>
+                </div>
+                <canvas id="scopeCanvas" class="vector-canvas" height="260"></canvas>
+            </div>
+        </section>
+
+        <!-- Right Hardware Control Console -->
+        <aside class="control-console">
+            <!-- PID Controller Gains -->
+            <div class="panel-section">
+                <div class="section-label">PID CONTROLLER GAINS</div>
+                
+                <div class="control-row">
+                    <div class="control-meta">
+                        <span class="control-title">PROPORTIONAL (Kp)</span>
+                        <span class="control-value" id="kpVal">95.0</span>
+                    </div>
+                    <input type="range" id="kpSlider" min="0" max="250" step="0.5" value="95.0">
+                </div>
+
+                <div class="control-row">
+                    <div class="control-meta">
+                        <span class="control-title">INTEGRAL (Ki)</span>
+                        <span class="control-value" id="kiVal">2.0</span>
+                    </div>
+                    <input type="range" id="kiSlider" min="0" max="50" step="0.1" value="2.0">
+                </div>
+
+                <div class="control-row">
+                    <div class="control-meta">
+                        <span class="control-title">DERIVATIVE (Kd)</span>
+                        <span class="control-value" id="kdVal">18.5</span>
+                    </div>
+                    <input type="range" id="kdSlider" min="0" max="50" step="0.2" value="18.5">
+                </div>
+            </div>
+
+            <!-- Sensor & Setpoint Controls -->
+            <div class="panel-section">
+                <div class="section-label">ESTIMATION & SETPOINT</div>
+                
+                <div class="control-row">
+                    <div class="control-meta">
+                        <span class="control-title">ENCODER NOISE (σ)</span>
+                        <span class="control-value" id="noiseVal">0.015</span>
+                    </div>
+                    <input type="range" id="noiseSlider" min="0.0" max="0.10" step="0.002" value="0.015">
+                </div>
+
+                <div class="control-row">
+                    <div class="control-meta">
+                        <span class="control-title">TARGET ANGLE (θ_ref)</span>
+                        <span class="control-value" id="setpointVal">0.0°</span>
+                    </div>
+                    <input type="range" id="setpointSlider" min="-0.40" max="0.40" step="0.01" value="0.0">
+                </div>
+            </div>
+
+            <!-- Disturbance & Testing Functions -->
+            <div class="panel-section">
+                <div class="section-label">DISTURBANCE INJECTION</div>
+                <div class="button-grid">
+                    <button class="hw-btn" id="kickNegBtn">◄ -25 N KICK</button>
+                    <button class="hw-btn" id="kickPosBtn">+25 N KICK ►</button>
+                    <button class="hw-btn warn" id="instabilityBtn">⚠ INJECT INSTABILITY</button>
+                </div>
+            </div>
+
+            <!-- AI Stability Co-Pilot Section -->
+            <div class="panel-section copilot-section">
+                <div class="copilot-header">
+                    <span class="copilot-title">AI STABILITY CO-PILOT</span>
+                    <span class="copilot-state-badge state-stable" id="copilotStateBadge">STABLE</span>
+                </div>
+
+                <!-- Telemetry Metrics Grid -->
+                <div class="metrics-grid">
+                    <div class="metric-cell">
+                        <span class="metric-label">OVERSHOOT</span>
+                        <span class="metric-value" id="metricOvershoot">0.0%</span>
+                    </div>
+                    <div class="metric-cell">
+                        <span class="metric-label">OSC FREQ</span>
+                        <span class="metric-value" id="metricFreq">0.0 Hz</span>
+                    </div>
+                    <div class="metric-cell">
+                        <span class="metric-label">RMS ERROR</span>
+                        <span class="metric-value" id="metricRms">0.003 rad</span>
+                    </div>
+                    <div class="metric-cell">
+                        <span class="metric-label">ACTUATOR SAT</span>
+                        <span class="metric-value" id="metricSat">0.0%</span>
+                    </div>
+                </div>
+
+                <button class="hw-btn diagnose-btn" id="diagnoseBtn">⚡ DIAGNOSE & STABILIZE</button>
+
+                <!-- Diagnostic Report Card (Hidden until diagnosed) -->
+                <div class="diagnostic-card" id="diagCard" style="display: none;">
+                    <div class="diag-header">
+                        <span style="font-weight: 700; color: #a4c4b2;">STABILIZATION PATCH</span>
+                        <span class="diag-mode-tag" id="diagModeTag">LQR Analytic</span>
+                    </div>
+                    <div class="diag-text" id="diagText">
+                        Analyzing closed-loop eigenvalues and phase margin...
+                    </div>
+                    <div class="gain-diff-row">
+                        <div class="gain-diff-pill">
+                            <span class="gain-diff-name">Kp</span>
+                            <span class="gain-diff-val" id="diffKp">95.0 → 95.0</span>
+                        </div>
+                        <div class="gain-diff-pill">
+                            <span class="gain-diff-name">Ki</span>
+                            <span class="gain-diff-val" id="diffKi">2.0 → 2.0</span>
+                        </div>
+                        <div class="gain-diff-pill">
+                            <span class="gain-diff-name">Kd</span>
+                            <span class="gain-diff-val" id="diffKd">18.5 → 18.5</span>
+                        </div>
+                    </div>
+                    <button class="hw-btn inject-btn" id="injectGainsBtn">INJECT GAINS INTO WASM</button>
+                    <div class="improvement-badge" id="improvementBadge" style="display: none;">
+                        STABILIZED: RMS error reduced by 94.2%
+                    </div>
+                </div>
+
+                <!-- Optional LLM API Key Configuration Drawer -->
+                <div class="api-key-toggle" id="apiKeyToggle">⚙ Configure Cloud LLM (Optional)</div>
+                <div class="api-drawer" id="apiDrawer">
+                    <span style="font-size: 0.65rem; color: #7da18e;">API Key (stored in sessionStorage only):</span>
+                    <input type="password" id="apiKeyInput" placeholder="sk-... / sk-ant-...">
+                    <div class="api-drawer-actions">
+                        <button class="hw-btn" style="padding: 4px 8px; font-size: 0.65rem;" id="saveKeyBtn">Save</button>
+                        <button class="hw-btn" style="padding: 4px 8px; font-size: 0.65rem;" id="clearKeyBtn">Clear</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Oscilloscope Configuration -->
+            <div class="panel-section">
+                <div class="section-label">TIMEBASE & PERSISTENCE</div>
+                <div class="select-row">
+                    <div class="control-row">
+                        <span class="control-meta"><span class="control-title">TIME/DIV</span></span>
+                        <select class="hw-select" id="timebaseSelect">
+                            <option value="50">50 ms</option>
+                            <option value="100" selected>100 ms</option>
+                            <option value="200">200 ms</option>
+                            <option value="500">500 ms</option>
+                        </select>
+                    </div>
+                    <div class="control-row">
+                        <span class="control-meta"><span class="control-title">VOLTS/DIV</span></span>
+                        <select class="hw-select" id="scaleSelect">
+                            <option value="0.05">0.05 rad</option>
+                            <option value="0.10" selected>0.10 rad</option>
+                            <option value="0.20">0.20 rad</option>
+                            <option value="0.50">0.50 rad</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="control-row" style="margin-top: 4px;">
+                    <div class="control-meta">
+                        <span class="control-title">PHOSPHOR DECAY</span>
+                    </div>
+                    <select class="hw-select" id="decaySelect">
+                        <option value="0.45">Short Persistence</option>
+                        <option value="0.20" selected>Medium Persistence</option>
+                        <option value="0.08">Long Persistence (Storage)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Audio & Reset Controls -->
+            <div class="panel-section">
+                <button class="hw-btn audio-toggle-btn" id="audioToggleBtn">
+                    <span class="led-indicator" id="audioLed"></span>
+                    <span class="btn-label">AUDIO: MUTED</span>
+                </button>
+            </div>
+
+            <div class="crash-switch-container">
+                <button class="crash-switch" id="crashResetBtn">SYSTEM OK - RESET</button>
+            </div>
+        </aside>
+    </main>
+</div>
+
+<!-- Main Application Module -->
+<script type="module" src="js/oscilloscope.js"></script>
+
+</body>
+</html>

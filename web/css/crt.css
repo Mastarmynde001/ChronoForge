@@ -1,0 +1,718 @@
+/* ==========================================================================
+   ChronoForge: 1980s Vector CRT Oscilloscope & Laboratory Instrument Styles
+   ========================================================================== */
+
+:root {
+    --crt-bg: #050b07;
+    --crt-green: #33ff66;
+    --crt-green-dim: #1a883a;
+    --crt-green-glow: rgba(51, 255, 102, 0.45);
+    --crt-amber: #ffb833;
+    --crt-amber-dim: #996e1f;
+    --crt-amber-glow: rgba(255, 184, 51, 0.45);
+    --crt-red: #ff3344;
+    --crt-red-glow: rgba(255, 51, 68, 0.6);
+    --panel-bg: #141817;
+    --panel-border: #232c29;
+    --panel-surface: #1a221f;
+    --bezel-dark: #0a0e0c;
+    --font-mono: 'Courier New', Courier, 'Lucida Console', Monaco, monospace;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+}
+
+body {
+    background-color: #0b0e0d;
+    background-image: 
+        radial-gradient(circle at 50% 50%, #16201b 0%, #080b0a 100%),
+        repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.15) 0, rgba(0, 0, 0, 0.15) 2px, transparent 0, transparent 4px);
+    color: var(--crt-green);
+    font-family: var(--font-mono);
+    min-height: 100vh;
+    padding: 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow-x: hidden;
+}
+
+/* Main Instrument Chassis */
+.instrument-rack {
+    width: 100%;
+    max-width: 1380px;
+    background: #181e1c;
+    border: 3px solid #2e3b36;
+    border-radius: 12px;
+    box-shadow: 
+        0 20px 50px rgba(0, 0, 0, 0.8),
+        inset 0 1px 1px rgba(255, 255, 255, 0.15),
+        inset 0 -2px 5px rgba(0, 0, 0, 0.8);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+}
+
+/* Rack Screws */
+.instrument-rack::before,
+.instrument-rack::after {
+    content: '';
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    background: radial-gradient(circle, #555 30%, #222 70%);
+    border-radius: 50%;
+    box-shadow: inset 0 1px 2px #111, 0 1px 1px rgba(255,255,255,0.2);
+    z-index: 10;
+}
+.instrument-rack::before { top: 8px; left: 8px; }
+.instrument-rack::after { top: 8px; right: 8px; }
+
+/* Top Header Bar */
+.instrument-header {
+    background: linear-gradient(180deg, #222a27 0%, #161c1a 100%);
+    border-bottom: 2px solid #2e3b36;
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.brand-title {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.brand-title h1 {
+    font-size: 1.3rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #e2ede8;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+}
+
+.brand-title span {
+    font-size: 0.75rem;
+    color: #728c81;
+    letter-spacing: 1.5px;
+}
+
+.header-status-badge {
+    font-size: 0.75rem;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(51, 255, 102, 0.1);
+    border: 1px solid var(--crt-green-dim);
+    color: var(--crt-green);
+    letter-spacing: 1px;
+    text-shadow: 0 0 6px var(--crt-green-glow);
+}
+
+.header-status-badge.fallback {
+    background: rgba(255, 184, 51, 0.1);
+    border-color: var(--crt-amber-dim);
+    color: var(--crt-amber);
+    text-shadow: 0 0 6px var(--crt-amber-glow);
+}
+
+/* Split Body Layout */
+.instrument-main {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 16px;
+    padding: 16px;
+    background: #111514;
+}
+
+@media (max-width: 1080px) {
+    .instrument-main {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* CRT Display Bezel */
+.crt-bezel {
+    background: #090e0c;
+    border: 4px solid #1c2622;
+    border-radius: 16px;
+    padding: 12px;
+    box-shadow: 
+        inset 0 0 25px rgba(0, 0, 0, 0.95),
+        0 4px 10px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+}
+
+/* CRT Screen Frame */
+.crt-screen {
+    position: relative;
+    background: var(--crt-bg);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: inset 0 0 35px rgba(0, 0, 0, 0.9);
+}
+
+/* Subtle Scanlines & Screen Glass Reflection */
+.crt-screen::before {
+    content: " ";
+    display: block;
+    position: absolute;
+    top: 0; left: 0; bottom: 0; right: 0;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.35) 50%),
+                linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+    z-index: 5;
+    background-size: 100% 3px, 6px 100%;
+    pointer-events: none;
+}
+
+.crt-screen::after {
+    content: " ";
+    display: block;
+    position: absolute;
+    top: 0; left: 0; bottom: 0; right: 0;
+    background: radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.04) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 6;
+}
+
+.viewport-header {
+    background: #0a110e;
+    border-bottom: 1px solid #16241e;
+    padding: 6px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+}
+
+.viewport-title {
+    color: var(--crt-green);
+    text-shadow: 0 0 6px var(--crt-green-glow);
+    font-weight: 700;
+}
+
+.viewport-telemetry {
+    display: flex;
+    gap: 16px;
+    font-size: 0.72rem;
+    color: #69a17a;
+}
+
+.telemetry-val {
+    color: #c9eed3;
+    font-weight: bold;
+}
+
+canvas.vector-canvas {
+    display: block;
+    width: 100%;
+    background: transparent;
+}
+
+/* Control Panel */
+.control-console {
+    background: var(--panel-bg);
+    border: 2px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.6);
+}
+
+.panel-section {
+    background: var(--panel-surface);
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.section-label {
+    font-size: 0.7rem;
+    letter-spacing: 1.5px;
+    color: #799589;
+    text-transform: uppercase;
+    border-bottom: 1px solid #232d29;
+    padding-bottom: 4px;
+    font-weight: 700;
+}
+
+.control-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.control-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.72rem;
+}
+
+.control-title {
+    color: #a4c2b4;
+}
+
+.control-value {
+    color: var(--crt-amber);
+    font-weight: bold;
+    text-shadow: 0 0 4px var(--crt-amber-glow);
+    font-size: 0.75rem;
+}
+
+/* Hardware Slider Styling */
+input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    background: #0d1210;
+    border: 1px solid #293832;
+    border-radius: 4px;
+    outline: none;
+    cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 20px;
+    background: linear-gradient(180deg, #44544e 0%, #222c28 100%);
+    border: 1px solid #758e83;
+    border-radius: 2px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
+    cursor: pointer;
+}
+
+input[type="range"]::-moz-range-thumb {
+    width: 16px;
+    height: 20px;
+    background: linear-gradient(180deg, #44544e 0%, #222c28 100%);
+    border: 1px solid #758e83;
+    border-radius: 2px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
+    cursor: pointer;
+}
+
+/* Buttons and Switches */
+.button-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+button.hw-btn {
+    background: linear-gradient(180deg, #2b3632 0%, #1a221f 100%);
+    border: 1px solid #3d4d47;
+    border-radius: 4px;
+    color: #d1e4db;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 9px 8px;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+    transition: all 0.08s ease;
+}
+
+button.hw-btn:hover {
+    background: linear-gradient(180deg, #374641 0%, #222c28 100%);
+    border-color: #587167;
+    color: #ffffff;
+}
+
+button.hw-btn:active {
+    transform: translateY(1px);
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.8);
+}
+
+button.hw-btn.warn {
+    background: linear-gradient(180deg, #423014 0%, #261c0d 100%);
+    border-color: #735322;
+    color: #ffcc66;
+    grid-column: span 2;
+}
+
+button.hw-btn.warn:hover {
+    background: linear-gradient(180deg, #59411c 0%, #382914 100%);
+    color: #ffe099;
+}
+
+/* Master Crash Alarm Switch */
+.crash-switch-container {
+    margin-top: auto;
+}
+
+button.crash-switch {
+    width: 100%;
+    padding: 12px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    border-radius: 6px;
+    cursor: pointer;
+    background: #1e2421;
+    border: 2px solid #33403a;
+    color: #63776e;
+    transition: all 0.15s ease;
+}
+
+button.crash-switch.crashed {
+    background: #4d0a10;
+    border-color: var(--crt-red);
+    color: #ffffff;
+    box-shadow: 0 0 15px var(--crt-red-glow);
+    animation: pulse-crash 0.75s infinite alternate ease-in-out;
+}
+
+@keyframes pulse-crash {
+    0% {
+        background: #4d0a10;
+        box-shadow: 0 0 8px var(--crt-red-glow);
+    }
+    100% {
+        background: #80121c;
+        box-shadow: 0 0 24px var(--crt-red-glow);
+        transform: scale(1.02);
+    }
+}
+
+/* Oscilloscope Controls Dropdowns */
+.select-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+select.hw-select {
+    background: #101413;
+    border: 1px solid #293832;
+    border-radius: 4px;
+    color: var(--crt-green);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    padding: 5px 8px;
+    outline: none;
+    cursor: pointer;
+}
+
+/* Audio Status Pill */
+.audio-toggle-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.led-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #2a3530;
+    box-shadow: inset 0 1px 2px #000;
+}
+
+.led-indicator.active {
+    background: var(--crt-green);
+    box-shadow: 0 0 8px var(--crt-green-glow);
+}
+
+/* CRT Diagnostic Banner */
+.crt-banner {
+    background: rgba(255, 184, 51, 0.12);
+    border: 1px solid var(--crt-amber-dim);
+    color: var(--crt-amber);
+    padding: 8px 12px;
+    font-size: 0.72rem;
+    letter-spacing: 0.5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    border-radius: 4px;
+}
+
+.crt-banner code {
+    background: #1b160b;
+    padding: 2px 6px;
+    border-radius: 3px;
+    border: 1px solid #4a3818;
+    color: #ffdb80;
+}
+
+
+/* ==========================================================================
+   AI Stability Co-Pilot Panel Styles
+   ========================================================================== */
+
+.copilot-section {
+    background: #141b18;
+    border: 1px solid #2e4438;
+    border-radius: 6px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.copilot-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #23362c;
+    padding-bottom: 6px;
+}
+
+.copilot-title {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: var(--crt-green);
+    text-shadow: 0 0 6px var(--crt-green-glow);
+}
+
+.copilot-state-badge {
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.copilot-state-badge.state-stable {
+    background: rgba(51, 255, 102, 0.12);
+    border: 1px solid var(--crt-green-dim);
+    color: var(--crt-green);
+    text-shadow: 0 0 6px var(--crt-green-glow);
+}
+
+.copilot-state-badge.state-ringing {
+    background: rgba(255, 184, 51, 0.15);
+    border: 1px solid var(--crt-amber-dim);
+    color: var(--crt-amber);
+    text-shadow: 0 0 6px var(--crt-amber-glow);
+}
+
+.copilot-state-badge.state-diverging,
+.copilot-state-badge.state-crashed {
+    background: rgba(255, 51, 68, 0.18);
+    border: 1px solid #991f2b;
+    color: var(--crt-red);
+    text-shadow: 0 0 6px var(--crt-red-glow);
+}
+
+/* Feature Metrics Grid */
+.metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: #0c120f;
+    border: 1px solid #1c2b23;
+    border-radius: 4px;
+    padding: 8px;
+}
+
+.metric-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.metric-label {
+    font-size: 0.62rem;
+    color: #6d8e7e;
+    letter-spacing: 0.5px;
+}
+
+.metric-value {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #b8e0cc;
+}
+
+/* Action Buttons */
+button.diagnose-btn {
+    background: linear-gradient(180deg, #1f4a30 0%, #122b1c 100%);
+    border: 1px solid #378054;
+    color: #d8ffea;
+    text-shadow: 0 0 4px var(--crt-green-glow);
+    padding: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    border-radius: 4px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+    transition: all 0.1s ease;
+}
+
+button.diagnose-btn:hover {
+    background: linear-gradient(180deg, #285f3e 0%, #173824 100%);
+    border-color: #4da670;
+    color: #ffffff;
+    box-shadow: 0 0 10px var(--crt-green-glow);
+}
+
+/* Diagnostic Report Card */
+.diagnostic-card {
+    background: #0e1612;
+    border: 1px solid #284435;
+    border-radius: 5px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    animation: fadeIn 0.2s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.diag-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.65rem;
+}
+
+.diag-mode-tag {
+    color: var(--crt-amber);
+    background: rgba(255, 184, 51, 0.1);
+    border: 1px solid var(--crt-amber-dim);
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-weight: 700;
+}
+
+.diag-text {
+    font-size: 0.68rem;
+    line-height: 1.35;
+    color: #c0ded0;
+    background: #080d0a;
+    padding: 6px 8px;
+    border-left: 2px solid var(--crt-green);
+    border-radius: 2px;
+}
+
+/* Proposed Gain Diff Readout */
+.gain-diff-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+
+.gain-diff-pill {
+    background: #15221b;
+    border: 1px solid #274032;
+    border-radius: 4px;
+    padding: 5px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.gain-diff-name {
+    font-size: 0.62rem;
+    color: #729683;
+}
+
+.gain-diff-val {
+    font-size: 0.72rem;
+    font-weight: bold;
+    color: var(--crt-amber);
+}
+
+button.inject-btn {
+    background: linear-gradient(180deg, #423014 0%, #261c0d 100%);
+    border: 1px solid #8c6324;
+    color: #ffe099;
+    padding: 9px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    border-radius: 4px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+    transition: all 0.1s ease;
+}
+
+button.inject-btn:hover {
+    background: linear-gradient(180deg, #5e441c 0%, #3d2c14 100%);
+    border-color: #b37f2e;
+    color: #ffffff;
+    box-shadow: 0 0 10px var(--crt-amber-glow);
+}
+
+/* Post-Injection Verification Badge */
+.improvement-badge {
+    background: rgba(51, 255, 102, 0.12);
+    border: 1px solid var(--crt-green);
+    color: var(--crt-green);
+    padding: 6px 8px;
+    font-size: 0.68rem;
+    font-weight: bold;
+    text-align: center;
+    border-radius: 4px;
+    text-shadow: 0 0 6px var(--crt-green-glow);
+    animation: fadeIn 0.3s ease-out;
+}
+
+/* API Key Drawer & Modal */
+.api-key-toggle {
+    font-size: 0.65rem;
+    color: #638774;
+    text-decoration: underline;
+    cursor: pointer;
+    text-align: right;
+    margin-top: 2px;
+}
+
+.api-key-toggle:hover {
+    color: var(--crt-green);
+}
+
+.api-drawer {
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    background: #0a0f0d;
+    border: 1px solid #1f2e26;
+    border-radius: 4px;
+    padding: 8px;
+}
+
+.api-drawer input[type="password"] {
+    background: #111815;
+    border: 1px solid #283d32;
+    border-radius: 3px;
+    color: #d1ebd9;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    padding: 5px 8px;
+    outline: none;
+}
+
+.api-drawer-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+}
